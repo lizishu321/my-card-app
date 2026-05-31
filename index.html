@@ -3,338 +3,158 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>知识卡片库</title>
+    <title>知识流程库</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: #f0ebe3;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 16px;
-        }
-        .app {
-            width: 100%;
-            max-width: 400px;
-            background: #fffef9;
-            border-radius: 28px;
-            padding: 20px 16px 24px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-        .header h1 {
-            font-size: 22px;
-            color: #3d3226;
-        }
-        .header span {
-            font-size: 14px;
-            color: #9b8c7c;
-            background: #f0e8db;
-            padding: 4px 12px;
-            border-radius: 20px;
-        }
-        .card-area {
-            background: #fdfaf3;
-            border-radius: 20px;
-            padding: 30px 20px;
-            min-height: 300px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-size: 20px;
-            color: #3d3226;
-            cursor: pointer;
-            user-select: none;
-            border: 1px solid #e8ddce;
-            transition: 0.2s;
-            margin-bottom: 16px;
-            word-break: break-word;
-        }
-        .card-area:active {
-            background: #f8f2e7;
-            transform: scale(0.98);
-        }
-        .hint {
-            text-align: center;
-            font-size: 13px;
-            color: #b8a48e;
-            margin-bottom: 16px;
-        }
-        .btn-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-        button {
-            flex: 1;
-            min-width: 60px;
-            padding: 12px 8px;
-            border: none;
-            border-radius: 14px;
-            font-size: 15px;
-            cursor: pointer;
-            background: #e8ddce;
-            color: #3d3226;
-            font-weight: 500;
-            transition: 0.2s;
-        }
-        button:active {
-            opacity: 0.7;
-        }
-        button.primary {
-            background: #c4a882;
-            color: white;
-        }
-        button.danger {
-            background: #f4e0d7;
-            color: #b55a42;
-        }
-        button.outline {
-            background: transparent;
-            border: 1px solid #d4c4ae;
-            color: #6b5d4f;
-        }
-        .modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 10;
-            display: none;
-        }
-        .modal.show {
-            display: flex;
-        }
-        .modal-box {
-            background: white;
-            border-radius: 20px;
-            padding: 24px 20px;
-            width: 85%;
-            max-width: 350px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .modal-box h3 {
-            text-align: center;
-            color: #3d3226;
-        }
-        input, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 12px;
-            font-size: 15px;
-            font-family: inherit;
-            resize: vertical;
-        }
-        textarea {
-            min-height: 80px;
-        }
-        .empty {
-            text-align: center;
-            color: #c4b393;
-            padding: 40px 0;
-            font-size: 15px;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f0ebe3; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+        .app { width: 100%; max-width: 400px; background: #fffef9; border-radius: 28px; padding: 20px 16px 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .header h1 { font-size: 22px; color: #3d3226; }
+        .header span { font-size: 14px; color: #9b8c7c; background: #f0e8db; padding: 4px 12px; border-radius: 20px; }
+        .search-bar { margin-bottom: 12px; }
+        .search-bar input { width: 100%; padding: 10px 14px; border: 1px solid #e0d5c5; border-radius: 14px; font-size: 14px; background: #fdfaf3; }
+        .card-area { background: #fdfaf3; border-radius: 20px; padding: 24px 20px; min-height: 300px; border: 1px solid #e8ddce; margin-bottom: 16px; user-select: text; }
+        .card-title { font-size: 20px; font-weight: bold; color: #3d3226; margin-bottom: 14px; text-align: center; border-bottom: 2px solid #e8ddce; padding-bottom: 10px; }
+        .card-content { font-size: 15px; color: #5a4e3e; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
+        .hint { text-align: center; font-size: 13px; color: #b8a48e; margin-bottom: 16px; }
+        .btn-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        button { flex: 1; min-width: 55px; padding: 12px 6px; border: none; border-radius: 14px; font-size: 14px; cursor: pointer; background: #e8ddce; color: #3d3226; font-weight: 500; }
+        button.primary { background: #c4a882; color: white; }
+        button.danger { background: #f4e0d7; color: #b55a42; }
+        button.outline { background: transparent; border: 1px solid #d4c4ae; color: #6b5d4f; }
+        button.copy-btn { background: #d4c4ae; color: #3d3226; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; display: none; }
+        .modal.show { display: flex; }
+        .modal-box { background: white; border-radius: 20px; padding: 24px 20px; width: 85%; max-width: 350px; display: flex; flex-direction: column; gap: 12px; }
+        .modal-box h3 { text-align: center; color: #3d3226; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 15px; font-family: inherit; resize: vertical; }
+        textarea { min-height: 140px; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #3d3226; color: white; padding: 10px 24px; border-radius: 20px; font-size: 14px; z-index: 20; opacity: 0; transition: opacity 0.3s; }
+        .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
-
 <div class="app">
-    <div class="header">
-        <h1>📚 知识卡片库</h1>
-        <span id="countBadge">0 张</span>
+    <div class="header"><h1>📋 知识流程库</h1><span id="countBadge">0 条</span></div>
+    <div class="search-bar"><input type="text" id="searchInput" placeholder="🔍 搜索流程名称..." oninput="searchCards()"></div>
+    <div class="card-area">
+        <div class="card-title" id="cardTitle">暂无内容</div>
+        <div class="card-content" id="cardContent">点击下方按钮添加知识流程</div>
     </div>
-
-    <div class="card-area" id="cardArea" onclick="flipCard()">
-        <div id="cardContent">点击 + 添加卡片</div>
-    </div>
-    <div class="hint" id="hintText">👆 点击卡片翻转查看答案</div>
-
-    <div class="btn-row">
-        <button onclick="prevCard()">◀ 上一张</button>
-        <button onclick="nextCard()">下一张 ▶</button>
-    </div>
-    <div class="btn-row">
-        <button class="primary" onclick="openAddModal()">＋ 添加卡片</button>
-        <button class="danger" onclick="deleteCard()">🗑 删除</button>
-    </div>
-    <div class="btn-row">
-        <button class="outline" onclick="exportCards()">📤 导出文件</button>
-    </div>
+    <div class="hint" id="hintText">长按文字可复制 · 第 0/0 条</div>
+    <div class="btn-row"><button onclick="prevCard()">◀ 上一条</button><button onclick="nextCard()">下一条 ▶</button></div>
+    <div class="btn-row"><button class="copy-btn" onclick="copyContent()">📋 复制内容</button><button class="primary" onclick="openAddModal()">＋ 添加</button></div>
+    <div class="btn-row"><button class="danger" onclick="deleteCard()">🗑 删除</button><button class="outline" onclick="exportCards()">📤 导出</button></div>
 </div>
-
-<!-- 添加卡片的弹窗 -->
-<div class="modal" id="addModal">
-    <div class="modal-box">
-        <h3>添加新卡片</h3>
-        <input type="text" id="questionInput" placeholder="输入问题（正面）">
-        <textarea id="answerInput" placeholder="输入答案（背面）" rows="3"></textarea>
-        <div class="btn-row">
-            <button onclick="closeAddModal()">取消</button>
-            <button class="primary" onclick="saveCard()">保存</button>
-        </div>
-    </div>
-</div>
-
+<div class="toast" id="toast">已复制到剪贴板</div>
+<div class="modal" id="addModal"><div class="modal-box"><h3>添加知识流程</h3><input type="text" id="titleInput" placeholder="标题（如：GitHub部署流程）"><textarea id="contentInput" placeholder="流程步骤（每行一步）&#10;① 第一步&#10;② 第二步&#10;③ 第三步&#10;...&#10;&#10;也可以粘贴任何学习笔记"></textarea><div class="btn-row"><button onclick="closeAddModal()">取消</button><button class="primary" onclick="saveCard()">保存</button></div></div></div>
 <script>
-    // 从本地存储加载卡片
-    let cards = JSON.parse(localStorage.getItem('kb_cards') || '[]');
-    let currentIndex = 0;
-    let showAnswer = false;
+let cards = JSON.parse(localStorage.getItem('kb_flows') || '[]');
+let currentIndex = 0;
 
-    // 如果没有卡片，添加示例
+const defaultCards = [
+    {title:'知识卡片库部署流程',content:'① 编写HTML代码\n② 保存为 index.html\n③ 上传到 GitHub 仓库\n④ 进入 Settings → Pages\n⑤ Branch 选 main → Save\n⑥ 获取网址\n⑦ 浏览器打开 → 添加至桌面\n⑧ 完成安装'},
+    {title:'GitHub 上传文件流程',content:'① 打开 github.com\n② 登录账号\n③ 进入仓库 my-card-app\n④ 点击 Add file → Upload files\n⑤ 选择 index.html 文件\n⑥ 点击 Commit changes\n⑦ 等待上传完成'},
+    {title:'修改更新APP流程',content:'① 修改本地 index.html 代码\n② 打开上传页面\n③ 选择新文件覆盖上传\n④ 点击 Commit changes\n⑤ 等待 1 分钟\n⑥ 打开APP下拉刷新'},
+    {title:'关键网址汇总',content:'GitHub: github.com\n仓库: github.com/lizishu321/my-card-app\n上传: github.com/lizishu321/my-card-app/upload/main\nPages: github.com/lizishu321/my-card-app/settings/pages\nAPP: https://lizishu321.github.io/my-card-app/'},
+    {title:'使用工具汇总',content:'ES文件浏览器 → 编辑代码文件\nGitHub 网站 → 托管代码\n华为浏览器 → 打开和安装APP\n手机文件管理 → 管理本地文件'}
+];
+
+if (cards.length === 0) {
+    cards = defaultCards;
+    saveData();
+}
+
+function saveData() { localStorage.setItem('kb_flows', JSON.stringify(cards)); }
+
+function renderCard() {
+    document.getElementById('countBadge').textContent = cards.length + ' 条';
     if (cards.length === 0) {
-        cards = [
-            { q: '水的化学式是什么？', a: 'H₂O' },
-            { q: '地球绕太阳一圈需要多久？', a: '一年（约365天）' },
-            { q: '"学而不思则罔"的下一句？', a: '思而不学则殆' }
-        ];
-        saveData();
+        document.getElementById('cardTitle').textContent = '暂无内容';
+        document.getElementById('cardContent').textContent = '点击下方按钮添加知识流程';
+        document.getElementById('hintText').textContent = '长按文字可复制 · 第 0/0 条';
+        return;
     }
+    if (currentIndex >= cards.length) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = cards.length - 1;
+    let card = cards[currentIndex];
+    document.getElementById('cardTitle').textContent = card.title;
+    document.getElementById('cardContent').textContent = card.content;
+    document.getElementById('hintText').textContent = '长按文字可复制 · 第 ' + (currentIndex + 1) + '/' + cards.length + ' 条';
+}
 
-    function saveData() {
-        localStorage.setItem('kb_cards', JSON.stringify(cards));
-    }
+function prevCard() { if (cards.length === 0) return; currentIndex = (currentIndex - 1 + cards.length) % cards.length; renderCard(); }
+function nextCard() { if (cards.length === 0) return; currentIndex = (currentIndex + 1) % cards.length; renderCard(); }
 
-    function renderCard() {
-        const countBadge = document.getElementById('countBadge');
-        const cardContent = document.getElementById('cardContent');
-        const hintText = document.getElementById('hintText');
-
-        countBadge.textContent = cards.length + ' 张';
-
-        if (cards.length === 0) {
-            cardContent.textContent = '暂无卡片，点击下方按钮添加';
-            hintText.textContent = '';
-            showAnswer = false;
-            return;
-        }
-
-        if (currentIndex >= cards.length) currentIndex = 0;
-        if (currentIndex < 0) currentIndex = cards.length - 1;
-
-        const card = cards[currentIndex];
-        cardContent.textContent = showAnswer ? card.a : card.q;
-        hintText.textContent = showAnswer ? '👆 点击查看问题（第' + (currentIndex+1) + '/' + cards.length + '张）' : '👆 点击查看答案（第' + (currentIndex+1) + '/' + cards.length + '张）';
-    }
-
-    function flipCard() {
-        if (cards.length === 0) return;
-        showAnswer = !showAnswer;
-        renderCard();
-    }
-
-    function prevCard() {
-        if (cards.length === 0) return;
-        showAnswer = false;
-        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
-        renderCard();
-    }
-
-    function nextCard() {
-        if (cards.length === 0) return;
-        showAnswer = false;
-        currentIndex = (currentIndex + 1) % cards.length;
-        renderCard();
-    }
-
-    function deleteCard() {
-        if (cards.length === 0) return;
-        if (!confirm('确定删除当前这张卡片吗？')) return;
-        cards.splice(currentIndex, 1);
-        if (currentIndex >= cards.length) currentIndex = Math.max(0, cards.length - 1);
-        showAnswer = false;
-        saveData();
-        renderCard();
-    }
-
-    function openAddModal() {
-        document.getElementById('addModal').classList.add('show');
-        document.getElementById('questionInput').value = '';
-        document.getElementById('answerInput').value = '';
-        document.getElementById('questionInput').focus();
-    }
-
-    function closeAddModal() {
-        document.getElementById('addModal').classList.remove('show');
-    }
-
-    function saveCard() {
-        const q = document.getElementById('questionInput').value.trim();
-        const a = document.getElementById('answerInput').value.trim();
-        if (!q || !a) {
-            alert('问题和答案都不能为空');
-            return;
-        }
-        cards.push({ q, a });
-        saveData();
-        closeAddModal();
-        currentIndex = cards.length - 1;
-        showAnswer = false;
-        renderCard();
-    }
-
-    function exportCards() {
-        if (cards.length === 0) {
-            alert('没有卡片可以导出');
-            return;
-        }
-        let text = '📚 知识卡片库 - 导出文件\n';
-        text += '导出时间：' + new Date().toLocaleString() + '\n';
-        text += '共计：' + cards.length + ' 张卡片\n';
-        text += '='.repeat(30) + '\n\n';
-        cards.forEach((card, i) => {
-            text += '【卡片 ' + (i+1) + '】\n';
-            text += '问题：' + card.q + '\n';
-            text += '答案：' + card.a + '\n';
-            text += '-'.repeat(20) + '\n\n';
-        });
-
-        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '知识卡片_' + new Date().toISOString().slice(0,10) + '.txt';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }
-
-    // 点击弹窗外部关闭
-    document.getElementById('addModal').addEventListener('click', function(e) {
-        if (e.target === this) closeAddModal();
-    });
-
-    // 键盘支持
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'ArrowLeft') prevCard();
-        if (e.key === 'ArrowRight') nextCard();
-        if (e.key === ' ' || e.key === 'Space') { e.preventDefault(); flipCard(); }
-    });
-
-    // 初始化渲染
+function deleteCard() {
+    if (cards.length === 0) return;
+    if (!confirm('确定删除【' + cards[currentIndex].title + '】吗？')) return;
+    cards.splice(currentIndex, 1);
+    if (currentIndex >= cards.length) currentIndex = Math.max(0, cards.length - 1);
+    saveData();
     renderCard();
+}
+
+function openAddModal() {
+    document.getElementById('addModal').classList.add('show');
+    document.getElementById('titleInput').value = '';
+    document.getElementById('contentInput').value = '';
+}
+
+function closeAddModal() { document.getElementById('addModal').classList.remove('show'); }
+
+function saveCard() {
+    let title = document.getElementById('titleInput').value.trim();
+    let content = document.getElementById('contentInput').value.trim();
+    if (!title || !content) { alert('标题和内容都不能为空'); return; }
+    cards.push({title, content});
+    saveData();
+    closeAddModal();
+    currentIndex = cards.length - 1;
+    renderCard();
+}
+
+function copyContent() {
+    if (cards.length === 0) return;
+    let card = cards[currentIndex];
+    let text = card.title + '\n' + card.content;
+    navigator.clipboard.writeText(text).then(() => {
+        let toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1500);
+    });
+}
+
+function searchCards() {
+    let keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!keyword) { renderCard(); return; }
+    let found = cards.findIndex(c => c.title.toLowerCase().includes(keyword));
+    if (found >= 0) { currentIndex = found; renderCard(); }
+}
+
+function exportCards() {
+    if (cards.length === 0) { alert('没有内容可以导出'); return; }
+    let text = '📋 知识流程库\n导出时间：' + new Date().toLocaleString() + '\n共计：' + cards.length + ' 条\n' + '='.repeat(30) + '\n\n';
+    cards.forEach((card, i) => {
+        text += '【' + card.title + '】\n';
+        text += card.content + '\n';
+        text += '-'.repeat(20) + '\n\n';
+    });
+    let blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    let url = URL.createObjectURL(blob);
+    let a = document.createElement('a');
+    a.href = url;
+    a.download = '知识流程_' + new Date().toISOString().slice(0, 10) + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById('addModal').addEventListener('click', function(e) { if (e.target === this) closeAddModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'ArrowLeft') prevCard(); if (e.key === 'ArrowRight') nextCard(); });
+
+renderCard();
 </script>
 </body>
 </html>
