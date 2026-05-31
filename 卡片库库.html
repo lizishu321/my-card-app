@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>知识卡片库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f0ebe3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .app {
+            width: 100%;
+            max-width: 400px;
+            background: #fffef9;
+            border-radius: 28px;
+            padding: 20px 16px 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 22px;
+            color: #3d3226;
+        }
+        .header span {
+            font-size: 14px;
+            color: #9b8c7c;
+            background: #f0e8db;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .card-area {
+            background: #fdfaf3;
+            border-radius: 20px;
+            padding: 30px 20px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 20px;
+            color: #3d3226;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid #e8ddce;
+            transition: 0.2s;
+            margin-bottom: 16px;
+            word-break: break-word;
+        }
+        .card-area:active {
+            background: #f8f2e7;
+            transform: scale(0.98);
+        }
+        .hint {
+            text-align: center;
+            font-size: 13px;
+            color: #b8a48e;
+            margin-bottom: 16px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        button {
+            flex: 1;
+            min-width: 60px;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            cursor: pointer;
+            background: #e8ddce;
+            color: #3d3226;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        button:active {
+            opacity: 0.7;
+        }
+        button.primary {
+            background: #c4a882;
+            color: white;
+        }
+        button.danger {
+            background: #f4e0d7;
+            color: #b55a42;
+        }
+        button.outline {
+            background: transparent;
+            border: 1px solid #d4c4ae;
+            color: #6b5d4f;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            display: none;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 24px 20px;
+            width: 85%;
+            max-width: 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .modal-box h3 {
+            text-align: center;
+            color: #3d3226;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        textarea {
+            min-height: 80px;
+        }
+        .empty {
+            text-align: center;
+            color: #c4b393;
+            padding: 40px 0;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <h1>📚 知识卡片库</h1>
+        <span id="countBadge">0 张</span>
+    </div>
+
+    <div class="card-area" id="cardArea" onclick="flipCard()">
+        <div id="cardContent">点击 + 添加卡片</div>
+    </div>
+    <div class="hint" id="hintText">👆 点击卡片翻转查看答案</div>
+
+    <div class="btn-row">
+        <button onclick="prevCard()">◀ 上一张</button>
+        <button onclick="nextCard()">下一张 ▶</button>
+    </div>
+    <div class="btn-row">
+        <button class="primary" onclick="openAddModal()">＋ 添加卡片</button>
+        <button class="danger" onclick="deleteCard()">🗑 删除</button>
+    </div>
+    <div class="btn-row">
+        <button class="outline" onclick="exportCards()">📤 导出文件</button>
+    </div>
+</div>
+
+<!-- 添加卡片的弹窗 -->
+<div class="modal" id="addModal">
+    <div class="modal-box">
+        <h3>添加新卡片</h3>
+        <input type="text" id="questionInput" placeholder="输入问题（正面）">
+        <textarea id="answerInput" placeholder="输入答案（背面）" rows="3"></textarea>
+        <div class="btn-row">
+            <button onclick="closeAddModal()">取消</button>
+            <button class="primary" onclick="saveCard()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 从本地存储加载卡片
+    let cards = JSON.parse(localStorage.getItem('kb_cards') || '[]');
+    let currentIndex = 0;
+    let showAnswer = false;
+
+    // 如果没有卡片，添加示例
+    if (cards.length === 0) {
+        cards = [
+            { q: '水的化学式是什么？', a: 'H₂O' },
+            { q: '地球绕太阳一圈需要多久？', a: '一年（约365天）' },
+            { q: '"学而不思则罔"的下一句？', a: '思而不学则殆' }
+        ];
+        saveData();
+    }
+
+    function saveData() {
+        localStorage.setItem('kb_cards', JSON.stringify(cards));
+    }
+
+    function renderCard() {
+        const countBadge = document.getElementById('countBadge');
+        const cardContent = document.getElementById('cardContent');
+        const hintText = document.getElementById('hintText');
+
+        countBadge.textContent = cards.length + ' 张';
+
+        if (cards.length === 0) {
+            cardContent.textContent = '暂无卡片，点击下方按钮添加';
+            hintText.textContent = '';
+            showAnswer = false;
+            return;
+        }
+
+        if (currentIndex >= cards.length) currentIndex = 0;
+        if (currentIndex < 0) currentIndex = cards.length - 1;
+
+        const card = cards[currentIndex];
+        cardContent.textContent = showAnswer ? card.a : card.q;
+        hintText.textContent = showAnswer ? '👆 点击查看问题（第' + (currentIndex+1) + '/' + cards.length + '张）' : '👆 点击查看答案（第' + (currentIndex+1) + '/' + cards.length + '张）';
+    }
+
+    function flipCard() {
+        if (cards.length === 0) return;
+        showAnswer = !showAnswer;
+        renderCard();
+    }
+
+    function prevCard() {
+        if (cards.length === 0) return;
+        showAnswer = false;
+        currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+        renderCard();
+    }
+
+    function nextCard() {
+        if (cards.length === 0) return;
+        showAnswer = false;
+        currentIndex = (currentIndex + 1) % cards.length;
+        renderCard();
+    }
+
+    function deleteCard() {
+        if (cards.length === 0) return;
+        if (!confirm('确定删除当前这张卡片吗？')) return;
+        cards.splice(currentIndex, 1);
+        if (currentIndex >= cards.length) currentIndex = Math.max(0, cards.length - 1);
+        showAnswer = false;
+        saveData();
+        renderCard();
+    }
+
+    function openAddModal() {
+        document.getElementById('addModal').classList.add('show');
+        document.getElementById('questionInput').value = '';
+        document.getElementById('answerInput').value = '';
+        document.getElementById('questionInput').focus();
+    }
+
+    function closeAddModal() {
+        document.getElementById('addModal').classList.remove('show');
+    }
+
+    function saveCard() {
+        const q = document.getElementById('questionInput').value.trim();
+        const a = document.getElementById('answerInput').value.trim();
+        if (!q || !a) {
+            alert('问题和答案都不能为空');
+            return;
+        }
+        cards.push({ q, a });
+        saveData();
+        closeAddModal();
+        currentIndex = cards.length - 1;
+        showAnswer = false;
+        renderCard();
+    }
+
+    function exportCards() {
+        if (cards.length === 0) {
+            alert('没有卡片可以导出');
+            return;
+        }
+        let text = '📚 知识卡片库 - 导出文件\n';
+        text += '导出时间：' + new Date().toLocaleString() + '\n';
+        text += '共计：' + cards.length + ' 张卡片\n';
+        text += '='.repeat(30) + '\n\n';
+        cards.forEach((card, i) => {
+            text += '【卡片 ' + (i+1) + '】\n';
+            text += '问题：' + card.q + '\n';
+            text += '答案：' + card.a + '\n';
+            text += '-'.repeat(20) + '\n\n';
+        });
+
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '知识卡片_' + new Date().toISOString().slice(0,10) + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // 点击弹窗外部关闭
+    document.getElementById('addModal').addEventListener('click', function(e) {
+        if (e.target === this) closeAddModal();
+    });
+
+    // 键盘支持
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') prevCard();
+        if (e.key === 'ArrowRight') nextCard();
+        if (e.key === ' ' || e.key === 'Space') { e.preventDefault(); flipCard(); }
+    });
+
+    // 初始化渲染
+    renderCard();
+</script>
+</body>
+</html>
